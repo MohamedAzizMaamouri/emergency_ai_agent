@@ -1,0 +1,85 @@
+{
+  "scenario_name": "Static End-to-End Emergency Scenario",
+  "description": "Complete End-to-End Example from Project.pdf: P1 (critical cardiac/respiratory deterioration), P2 (moderate fever, stable), P3 (abdominal pain, stable) with limited hospital resources.",
+  "patients": [
+    {
+      "patient_id": "P1",
+      "age": 72,
+      "symptoms": ["ChestPain", "ShortnessOfBreath"],
+      "status": "Waiting",
+      "current_vitals": {
+        "heart_rate": 132.0,
+        "systolic_bp": 84.0,
+        "spo2": 88.0,
+        "temperature": 39.0,
+        "respiratory_rate": 28.0
+      },
+      "vitals_history": [
+        {"heart_rate": 105.0, "systolic_bp": 110.0, "spo2": 95.0, "temperature": 38.2, "respiratory_rate": 20.0},
+        {"heart_rate": 112.0, "systolic_bp": 105.0, "spo2": 93.0, "temperature": 38.4, "respiratory_rate": 22.0},
+        {"heart_rate": 118.0, "systolic_bp": 98.0,  "spo2": 91.0, "temperature": 38.6, "respiratory_rate": 24.0},
+        {"heart_rate": 125.0, "systolic_bp": 90.0,  "spo2": 89.0, "temperature": 38.8, "respiratory_rate": 26.0},
+        {"heart_rate": 132.0, "systolic_bp": 84.0,  "spo2": 88.0, "temperature": 39.0, "respiratory_rate": 28.0}
+      ]
+    },
+    {
+      "patient_id": "P2",
+      "age": 45,
+      "symptoms": ["ModerateFever"],
+      "status": "Waiting",
+      "current_vitals": {
+        "heart_rate": 94.0,
+        "systolic_bp": 118.0,
+        "spo2": 96.0,
+        "temperature": 38.3,
+        "respiratory_rate": 19.0
+      },
+      "vitals_history": [
+        {"heart_rate": 92.0, "systolic_bp": 120.0, "spo2": 97.0, "temperature": 38.1, "respiratory_rate": 18.0},
+        {"heart_rate": 93.0, "systolic_bp": 119.0, "spo2": 97.0, "temperature": 38.2, "respiratory_rate": 18.0},
+        {"heart_rate": 95.0, "systolic_bp": 118.0, "spo2": 96.0, "temperature": 38.2, "respiratory_rate": 19.0},
+        {"heart_rate": 94.0, "systolic_bp": 119.0, "spo2": 96.0, "temperature": 38.3, "respiratory_rate": 19.0},
+        {"heart_rate": 94.0, "systolic_bp": 118.0, "spo2": 96.0, "temperature": 38.3, "respiratory_rate": 19.0}
+      ]
+    },
+    {
+      "patient_id": "P3",
+      "age": 30,
+      "symptoms": ["AbdominalPain"],
+      "status": "Waiting",
+      "current_vitals": {
+        "heart_rate": 80.0,
+        "systolic_bp": 122.0,
+        "spo2": 99.0,
+        "temperature": 36.9,
+        "respiratory_rate": 15.0
+      },
+      "vitals_history": [
+        {"heart_rate": 78.0, "systolic_bp": 121.0, "spo2": 99.0, "temperature": 36.8, "respiratory_rate": 15.0},
+        {"heart_rate": 79.0, "systolic_bp": 122.0, "spo2": 99.0, "temperature": 36.8, "respiratory_rate": 15.0},
+        {"heart_rate": 80.0, "systolic_bp": 120.0, "spo2": 98.0, "temperature": 36.9, "respiratory_rate": 16.0},
+        {"heart_rate": 79.0, "systolic_bp": 121.0, "spo2": 99.0, "temperature": 36.9, "respiratory_rate": 15.0},
+        {"heart_rate": 80.0, "systolic_bp": 122.0, "spo2": 99.0, "temperature": 36.9, "respiratory_rate": 15.0}
+      ]
+    }
+  ],
+  "doctors": [
+    {"doctor_id": "D1", "specialty": "Cardiology", "available": true},
+    {"doctor_id": "D2", "specialty": "General", "available": true}
+  ],
+  "nurses": [
+    {"nurse_id": "N1", "available": true},
+    {"nurse_id": "N2", "available": true}
+  ],
+  "beds": [
+    {"bed_id": "ICU1", "bed_type": "ICU", "available": true},
+    {"bed_id": "EB1", "bed_type": "Emergency", "available": true},
+    {"bed_id": "EB2", "bed_type": "Emergency", "available": true},
+    {"bed_id": "EX1", "bed_type": "ExamRoom", "available": true}
+  ],
+  "equipment": [
+    {"equipment_id": "EQ1", "equipment_type": "Ventilator", "available": true},
+    {"equipment_id": "EQ2", "equipment_type": "CardiacMonitor", "available": true}
+  ],
+  "assignments": []
+}
