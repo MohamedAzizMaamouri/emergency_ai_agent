@@ -1,0 +1,62 @@
+[
+  {
+    "scenario": "Small (3 Patients)",
+    "num_patients": 3,
+    "num_doctors": 2,
+    "num_beds": 4,
+    "same_optimal_cost": true,
+    "state_reduction_pct": 42.86,
+    "ucs": {
+      "total_cost": 23.0,
+      "explored_states": 7,
+      "execution_time_ms": 0.082,
+      "success": true
+    },
+    "astar": {
+      "total_cost": 23.0,
+      "explored_states": 4,
+      "execution_time_ms": 0.078,
+      "success": true
+    }
+  },
+  {
+    "scenario": "Medium (5 Patients)",
+    "num_patients": 5,
+    "num_doctors": 4,
+    "num_beds": 5,
+    "same_optimal_cost": true,
+    "state_reduction_pct": 67.09,
+    "ucs": {
+      "total_cost": 108.0,
+      "explored_states": 79,
+      "execution_time_ms": 0.755,
+      "success": true
+    },
+    "astar": {
+      "total_cost": 108.0,
+      "explored_states": 26,
+      "execution_time_ms": 0.589,
+      "success": true
+    }
+  },
+  {
+    "scenario": "Large (7 Patients)",
+    "num_patients": 7,
+    "num_doctors": 5,
+    "num_beds": 7,
+    "same_optimal_cost": true,
+    "state_reduction_pct": 84.09,
+    "ucs": {
+      "total_cost": 62.0,
+      "explored_states": 88,
+      "execution_time_ms": 0.665,
+      "success": true
+    },
+    "astar": {
+      "total_cost": 62.0,
+      "explored_states": 14,
+      "execution_time_ms": 0.401,
+      "success": true
+    }
+  }
+]
