@@ -1,0 +1,219 @@
+{
+  "dataset_path": "data\\tabular_patients.csv",
+  "total_samples": 2400,
+  "train_samples": 1920,
+  "test_samples": 480,
+  "class_distribution": {
+    "Low": 894,
+    "Medium": 778,
+    "High": 492,
+    "Critical": 236
+  },
+  "feature_columns": [
+    "age",
+    "heart_rate",
+    "systolic_bp",
+    "spo2",
+    "temperature",
+    "respiratory_rate",
+    "ChestPain",
+    "ShortnessOfBreath",
+    "AbdominalPain",
+    "ModerateFever",
+    "HighFever",
+    "Dizziness"
+  ],
+  "selected_model": "Random Forest",
+  "selection_justification": "Random Forest captures non-linear interactions between physiological measurements and symptoms, handles class imbalance robustly via balanced class weights, resists feature outliers, and provides interpretable feature importances for clinical decision-support.",
+  "model_comparison": [
+    {
+      "model_name": "Logistic Regression",
+      "accuracy": 0.9437,
+      "precision_macro": 0.9363,
+      "recall_macro": 0.9467,
+      "f1_macro": 0.9406,
+      "precision_weighted": 0.9446,
+      "recall_weighted": 0.9437,
+      "f1_weighted": 0.9437,
+      "critical_recall": 0.9787,
+      "per_class": {
+        "Low": {
+          "precision": 0.9454,
+          "recall": 0.9665,
+          "f1_score": 0.9558,
+          "support": 179
+        },
+        "Medium": {
+          "precision": 0.9474,
+          "recall": 0.9231,
+          "f1_score": 0.9351,
+          "support": 156
+        },
+        "High": {
+          "precision": 0.9677,
+          "recall": 0.9184,
+          "f1_score": 0.9424,
+          "support": 98
+        },
+        "Critical": {
+          "precision": 0.8846,
+          "recall": 0.9787,
+          "f1_score": 0.9293,
+          "support": 47
+        }
+      },
+      "confusion_matrix": [
+        [
+          173,
+          6,
+          0,
+          0
+        ],
+        [
+          10,
+          144,
+          2,
+          0
+        ],
+        [
+          0,
+          2,
+          90,
+          6
+        ],
+        [
+          0,
+          0,
+          1,
+          46
+        ]
+      ]
+    },
+    {
+      "model_name": "SVM (RBF)",
+      "accuracy": 0.9437,
+      "precision_macro": 0.9369,
+      "recall_macro": 0.942,
+      "f1_macro": 0.9387,
+      "precision_weighted": 0.9447,
+      "recall_weighted": 0.9437,
+      "f1_weighted": 0.9438,
+      "critical_recall": 0.9574,
+      "per_class": {
+        "Low": {
+          "precision": 0.9454,
+          "recall": 0.9665,
+          "f1_score": 0.9558,
+          "support": 179
+        },
+        "Medium": {
+          "precision": 0.9419,
+          "recall": 0.9359,
+          "f1_score": 0.9389,
+          "support": 156
+        },
+        "High": {
+          "precision": 0.978,
+          "recall": 0.9082,
+          "f1_score": 0.9418,
+          "support": 98
+        },
+        "Critical": {
+          "precision": 0.8824,
+          "recall": 0.9574,
+          "f1_score": 0.9184,
+          "support": 47
+        }
+      },
+      "confusion_matrix": [
+        [
+          173,
+          6,
+          0,
+          0
+        ],
+        [
+          10,
+          146,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          89,
+          6
+        ],
+        [
+          0,
+          0,
+          2,
+          45
+        ]
+      ]
+    },
+    {
+      "model_name": "Random Forest",
+      "accuracy": 0.9521,
+      "precision_macro": 0.9517,
+      "recall_macro": 0.9546,
+      "f1_macro": 0.9528,
+      "precision_weighted": 0.9523,
+      "recall_weighted": 0.9521,
+      "f1_weighted": 0.9519,
+      "critical_recall": 0.9787,
+      "per_class": {
+        "Low": {
+          "precision": 0.9459,
+          "recall": 0.9777,
+          "f1_score": 0.9615,
+          "support": 179
+        },
+        "Medium": {
+          "precision": 0.9536,
+          "recall": 0.9231,
+          "f1_score": 0.9381,
+          "support": 156
+        },
+        "High": {
+          "precision": 0.9684,
+          "recall": 0.9388,
+          "f1_score": 0.9534,
+          "support": 98
+        },
+        "Critical": {
+          "precision": 0.9388,
+          "recall": 0.9787,
+          "f1_score": 0.9583,
+          "support": 47
+        }
+      },
+      "confusion_matrix": [
+        [
+          175,
+          4,
+          0,
+          0
+        ],
+        [
+          10,
+          144,
+          2,
+          0
+        ],
+        [
+          0,
+          3,
+          92,
+          3
+        ],
+        [
+          0,
+          0,
+          1,
+          46
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "scenario_name": "Dynamic Emergency Shock Events",
+  "base_scenario": "scenario_static.json",
+  "events": {
+    "shock_a_resource_loss_and_arrival": {
+      "event_id": "shock_a_resource_loss_and_arrival",
+      "title": "Shock A: ICU1 Unavailable + Critical Patient P4 Arrives",
+      "description": "Before P1's transfer completes, ICU1 becomes unavailable due to equipment failure and a new critical patient P4 arrives with severe chest pain, low BP, and hypoxia.",
+      "resource_updates": [
+        {"resource_type": "bed", "resource_id": "ICU1", "available": false}
+      ],
+      "new_patients": [
+        {
+          "patient_id": "P4",
+          "age": 68,
+          "symptoms": ["ChestPain", "ShortnessOfBreath", "Dizziness"],
+          "status": "Waiting",
+          "current_vitals": {
+            "heart_rate": 136.0,
+            "systolic_bp": 82.0,
+            "spo2": 86.0,
+            "temperature": 39.2,
+            "respiratory_rate": 30.0
+          },
+          "vitals_history": [
+            {"heart_rate": 108.0, "systolic_bp": 108.0, "spo2": 94.0, "temperature": 38.3, "respiratory_rate": 21.0},
+            {"heart_rate": 115.0, "systolic_bp": 100.0, "spo2": 92.0, "temperature": 38.5, "respiratory_rate": 23.0},
+            {"heart_rate": 122.0, "systolic_bp": 94.0,  "spo2": 90.0, "temperature": 38.8, "respiratory_rate": 26.0},
+            {"heart_rate": 129.0, "systolic_bp": 88.0,  "spo2": 88.0, "temperature": 39.0, "respiratory_rate": 28.0},
+            {"heart_rate": 136.0, "systolic_bp": 82.0,  "spo2": 86.0, "temperature": 39.2, "respiratory_rate": 30.0}
+          ]
+        }
+      ]
+    },
+    "shock_b_patient_deterioration": {
+      "event_id": "shock_b_patient_deterioration",
+      "title": "Shock B: Patient P2 Deteriorates Rapidly",
+      "description": "Patient P2's physiological measurements worsen steadily across successive time steps, pushing P2 into critical respiratory and hemodynamic distress.",
+      "vital_updates": [
+        {
+          "patient_id": "P2",
+          "new_symptoms": ["HighFever", "ShortnessOfBreath"],
+          "snapshots": [
+            {"heart_rate": 104.0, "systolic_bp": 108.0, "spo2": 94.0, "temperature": 38.6, "respiratory_rate": 22.0},
+            {"heart_rate": 114.0, "systolic_bp": 98.0,  "spo2": 91.0, "temperature": 39.0, "respiratory_rate": 25.0},
+            {"heart_rate": 124.0, "systolic_bp": 90.0,  "spo2": 88.0, "temperature": 39.3, "respiratory_rate": 27.0},
+            {"heart_rate": 134.0, "systolic_bp": 83.0,  "spo2": 86.0, "temperature": 39.6, "respiratory_rate": 30.0}
+          ]
+        }
+      ]
+    }
+  }
+}
