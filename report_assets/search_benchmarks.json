@@ -9,13 +9,13 @@
     "ucs": {
       "total_cost": 23.0,
       "explored_states": 7,
-      "execution_time_ms": 0.082,
+      "execution_time_ms": 0.137,
       "success": true
     },
     "astar": {
       "total_cost": 23.0,
       "explored_states": 4,
-      "execution_time_ms": 0.078,
+      "execution_time_ms": 0.142,
       "success": true
     }
   },
@@ -25,17 +25,17 @@
     "num_doctors": 4,
     "num_beds": 5,
     "same_optimal_cost": true,
-    "state_reduction_pct": 67.09,
+    "state_reduction_pct": 64.38,
     "ucs": {
-      "total_cost": 108.0,
-      "explored_states": 79,
-      "execution_time_ms": 0.755,
+      "total_cost": 115.0,
+      "explored_states": 73,
+      "execution_time_ms": 1.445,
       "success": true
     },
     "astar": {
-      "total_cost": 108.0,
+      "total_cost": 115.0,
       "explored_states": 26,
-      "execution_time_ms": 0.589,
+      "execution_time_ms": 0.686,
       "success": true
     }
   },
@@ -45,17 +45,17 @@
     "num_doctors": 5,
     "num_beds": 7,
     "same_optimal_cost": true,
-    "state_reduction_pct": 84.09,
+    "state_reduction_pct": 85.26,
     "ucs": {
-      "total_cost": 62.0,
-      "explored_states": 88,
-      "execution_time_ms": 0.665,
+      "total_cost": 82.0,
+      "explored_states": 156,
+      "execution_time_ms": 1.617,
       "success": true
     },
     "astar": {
-      "total_cost": 62.0,
-      "explored_states": 14,
-      "execution_time_ms": 0.401,
+      "total_cost": 82.0,
+      "explored_states": 23,
+      "execution_time_ms": 0.744,
       "success": true
     }
   }

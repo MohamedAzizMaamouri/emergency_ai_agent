@@ -20,6 +20,7 @@ from shared.constants import (
     PRED_DOC_ASSIGNED,
     PRED_EVAL_DONE,
     PRED_MONITORING,
+    PRED_NURSE_ASSIGNED,
     PRED_PATIENT_UNDER_TREATMENT,
     PRED_PATIENT_WAITING,
     PRED_REEVAL_DONE,
@@ -43,6 +44,24 @@ def make_assign_doctor(patient_id: str, doctor_id: str) -> PlanAction:
         },
         delete_effects={
             Predicate(PRED_AVAILABLE, (doctor_id,)),
+        },
+    )
+
+
+def make_assign_nurse(patient_id: str, nurse_id: str) -> PlanAction:
+    """AssignNurse(p, n): binds an available nurse to a waiting patient."""
+    return PlanAction(
+        action_name="AssignNurse",
+        args=(patient_id, nurse_id),
+        preconditions={
+            Predicate(PRED_PATIENT_WAITING, (patient_id,)),
+            Predicate(PRED_AVAILABLE, (nurse_id,)),
+        },
+        add_effects={
+            Predicate(PRED_NURSE_ASSIGNED, (patient_id, nurse_id)),
+        },
+        delete_effects={
+            Predicate(PRED_AVAILABLE, (nurse_id,)),
         },
     )
 
@@ -153,14 +172,23 @@ def make_transfer_patient(
     )
 
 
-def make_start_monitoring(patient_id: str, bed_id: str) -> PlanAction:
-    """StartMonitoring(p, b): initiates vital-sign monitoring after patient transfer."""
+def make_start_monitoring(
+    patient_id: str, bed_id: str, nurse_id: Optional[str] = None
+) -> PlanAction:
+    """
+    StartMonitoring(p, b[, n]): initiates vital-sign monitoring after patient transfer.
+    When a nurse is allocated, requires NurseAssigned(p, n) as a precondition.
+    """
+    pre: Set[Predicate] = {Predicate(PRED_TRANSFERRED, (patient_id, bed_id))}
+    args = (patient_id, bed_id)
+    if nurse_id is not None:
+        pre.add(Predicate(PRED_NURSE_ASSIGNED, (patient_id, nurse_id)))
+        args = (patient_id, bed_id, nurse_id)
+
     return PlanAction(
         action_name="StartMonitoring",
-        args=(patient_id, bed_id),
-        preconditions={
-            Predicate(PRED_TRANSFERRED, (patient_id, bed_id)),
-        },
+        args=args,
+        preconditions=pre,
         add_effects={
             Predicate(PRED_MONITORING, (patient_id,)),
         },
@@ -190,6 +218,7 @@ def build_patient_actions(
     bed_id: str,
     bed_type: str,
     requires_urgent_eval: bool,
+    nurse_id: Optional[str] = None,
 ) -> List[PlanAction]:
     """Instantiate the grounded STRIPS action set needed to admit and stabilize one patient."""
     if bed_type == BED_ICU:
@@ -208,8 +237,10 @@ def build_patient_actions(
             doctor_id=doctor_id,
             requires_urgent_eval=requires_urgent_eval,
         ),
-        make_start_monitoring(patient_id, bed_id),
+        make_start_monitoring(patient_id, bed_id, nurse_id=nurse_id),
     ]
+    if nurse_id is not None:
+        actions.insert(1, make_assign_nurse(patient_id, nurse_id))
     if requires_urgent_eval:
         actions.append(make_perform_urgent_evaluation(patient_id, doctor_id))
         actions.append(make_follow_up_evaluation(patient_id, doctor_id))

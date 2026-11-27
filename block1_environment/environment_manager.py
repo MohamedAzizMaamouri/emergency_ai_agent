@@ -177,6 +177,7 @@ class EnvironmentManager:
                 doctor_id=a_raw.get("doctor_id"),
                 bed_id=a_raw.get("bed_id"),
                 deferred=bool(a_raw.get("deferred", False)),
+                nurse_id=a_raw.get("nurse_id"),
             )
             state.assignments[alloc.patient_id] = alloc
 
@@ -231,6 +232,7 @@ class EnvironmentManager:
                     "patient_id": a.patient_id,
                     "doctor_id": a.doctor_id,
                     "bed_id": a.bed_id,
+                    "nurse_id": a.nurse_id,
                     "deferred": a.deferred,
                 }
                 for a in self.state.assignments.values()
@@ -338,6 +340,8 @@ class EnvironmentManager:
         if not allocation.deferred:
             if allocation.doctor_id:
                 self.set_resource_availability(RES_DOCTOR, allocation.doctor_id, False)
+            if allocation.nurse_id:
+                self.set_resource_availability(RES_NURSE, allocation.nurse_id, False)
             if allocation.bed_id:
                 self.set_resource_availability(RES_BED, allocation.bed_id, False)
             if mark_under_treatment:
@@ -351,6 +355,8 @@ class EnvironmentManager:
         if alloc and release_resources and not alloc.deferred:
             if alloc.doctor_id and alloc.doctor_id in self.state.doctors:
                 self.state.doctors[alloc.doctor_id].available = True
+            if alloc.nurse_id and alloc.nurse_id in self.state.nurses:
+                self.state.nurses[alloc.nurse_id].available = True
             if alloc.bed_id and alloc.bed_id in self.state.beds:
                 self.state.beds[alloc.bed_id].available = True
 

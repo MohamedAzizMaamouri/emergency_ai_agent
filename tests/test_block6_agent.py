@@ -8,6 +8,7 @@ from shared.constants import (
     BED_ICU,
     PRED_REQ_ICU,
     RES_BED,
+    RES_NURSE,
     RISK_CRITICAL,
     RISK_MEDIUM,
     SYMPTOM_CHEST_PAIN,
@@ -91,6 +92,12 @@ class TestBlock6IntelligentAgent(unittest.TestCase):
         self.assertTrue(res_toggle.plan.is_valid)
         self.assertFalse(rep_toggle["previous_plan_still_executable"])
         self.assertNotEqual(res_toggle.search_astar.allocations["P1"].bed_id, "ICU1")
+
+        # Toggle nurse N1 unavailable directly -> replans using N2 for P1
+        res_nurse, rep_nurse = agent.toggle_resource_and_replan(RES_NURSE, "N1", False)
+        self.assertTrue(res_nurse.plan.is_valid)
+        self.assertTrue(rep_nurse["previous_plan_obsolete"])
+        self.assertEqual(res_nurse.search_astar.allocations["P1"].nurse_id, "N2")
 
         # Add a new custom critical patient
         snap = VitalSnapshot(138.0, 80.0, 85.0, 39.3, 30.0)

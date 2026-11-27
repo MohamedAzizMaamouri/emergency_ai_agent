@@ -23,6 +23,7 @@ from shared.constants import (
     KEY_RISK_LEVEL,
     RES_BED,
     RES_DOCTOR,
+    RES_NURSE,
     RISK_LEVELS,
     STATUS_WAITING,
 )
@@ -106,16 +107,22 @@ def _render_sidebar(agent: IntelligentAgent) -> None:
     st.sidebar.subheader("Toggle Resource Availability")
     bed_ids = sorted(agent.env_manager.state.beds.keys())
     doc_ids = sorted(agent.env_manager.state.doctors.keys())
+    nurse_ids = sorted(agent.env_manager.state.nurses.keys())
     res_choice = st.sidebar.selectbox(
         "Select Resource",
-        options=[f"bed:{b}" for b in bed_ids] + [f"doctor:{d}" for d in doc_ids],
+        options=(
+            [f"bed:{b}" for b in bed_ids]
+            + [f"doctor:{d}" for d in doc_ids]
+            + [f"nurse:{n}" for n in nurse_ids]
+        ),
     )
     res_type, res_id = res_choice.split(":")
-    currently_avail = (
-        agent.env_manager.state.beds[res_id].available
-        if res_type == RES_BED
-        else agent.env_manager.state.doctors[res_id].available
-    )
+    if res_type == RES_BED:
+        currently_avail = agent.env_manager.state.beds[res_id].available
+    elif res_type == RES_DOCTOR:
+        currently_avail = agent.env_manager.state.doctors[res_id].available
+    else:
+        currently_avail = agent.env_manager.state.nurses[res_id].available
     toggle_label = f"Mark {res_id} {'Unavailable' if currently_avail else 'Available'}"
     if st.sidebar.button(toggle_label, use_container_width=True):
         agent.toggle_resource_and_replan(res_type, res_id, not currently_avail)
@@ -286,6 +293,7 @@ def _render_panel3_reasoning(res: AgentCycleResult) -> None:
             "Required Bed": r.required_bed_type,
             "Required Specialty": r.required_specialty or "Any",
             "Urgent Eval": r.requires_urgent_eval,
+            "Requires Nurse": r.requires_nurse,
         }
         for r in reasoning.requirements.values()
     ]
@@ -339,6 +347,7 @@ def _render_panel4_search(agent: IntelligentAgent, res: AgentCycleResult) -> Non
                 "Bed Type": bed_type,
                 "Doctor": alloc.doctor_id or "DEFERRED",
                 "Specialty": doc_spec,
+                "Nurse": alloc.nurse_id or ("DEFERRED" if alloc.deferred else "None"),
                 "Status": "Deferred (Capacity)" if alloc.deferred else "Allocated",
             }
         )
@@ -459,7 +468,7 @@ def main() -> None:
     k1, k2, k3, k4, k5 = st.columns(5)
     k1.metric("Agent Cycle", f"#{res.cycle_id}")
     k2.metric("Waiting Patients", summary["waiting_patients"])
-    k3.metric("Available Doctors", summary["available_doctors"])
+    k3.metric("Free Staff (Docs / Nurses)", f"{summary['available_doctors']} / {summary['available_nurses']}")
     k4.metric(
         "Free Beds (ICU / ER / Exam)",
         f"{summary['available_icu_beds']} / {summary['available_emergency_beds']} / {summary['available_exam_rooms']}",

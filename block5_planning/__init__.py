@@ -3,6 +3,7 @@
 from block5_planning.action_schemas import (
     build_patient_actions,
     make_assign_doctor,
+    make_assign_nurse,
     make_follow_up_evaluation,
     make_perform_urgent_evaluation,
     make_reserve_emergency_bed,
@@ -18,6 +19,7 @@ __all__ = [
     "ActionPlanner",
     "build_patient_actions",
     "make_assign_doctor",
+    "make_assign_nurse",
     "make_follow_up_evaluation",
     "make_perform_urgent_evaluation",
     "make_reserve_emergency_bed",

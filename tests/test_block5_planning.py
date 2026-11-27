@@ -11,6 +11,7 @@ from block4_search import ResourceAllocator
 from block5_planning import (
     ActionPlanner,
     make_assign_doctor,
+    make_assign_nurse,
     make_reserve_icu_bed,
     make_start_monitoring,
     make_transfer_patient,
@@ -52,30 +53,34 @@ class TestBlock5Planning(unittest.TestCase):
         self.assertTrue(plan_out.is_valid, "\n".join(plan_out.validation_trace))
         action_strs = [str(a) for a in plan_out.actions]
 
-        # Strict causal ordering for P1 (Critical, ICU1, D1)
+        # Strict causal ordering for P1 (Critical, ICU1, D1, N1)
         idx_doc_p1 = action_strs.index("AssignDoctor(P1, D1)")
+        idx_nurse_p1 = action_strs.index("AssignNurse(P1, N1)")
         idx_icu_p1 = action_strs.index("ReserveICUBed(P1, ICU1)")
         idx_eval_p1 = action_strs.index("PerformUrgentEvaluation(P1, D1)")
         idx_xfer_p1 = action_strs.index("TransferPatient(P1, ICU1)")
-        idx_mon_p1 = action_strs.index("StartMonitoring(P1, ICU1)")
+        idx_mon_p1 = action_strs.index("StartMonitoring(P1, ICU1, N1)")
         idx_re_p1 = action_strs.index("PerformFollowUpEvaluation(P1, D1)")
 
         self.assertLess(idx_doc_p1, idx_eval_p1)
         self.assertLess(idx_icu_p1, idx_xfer_p1)
         self.assertLess(idx_eval_p1, idx_xfer_p1)
         self.assertLess(idx_xfer_p1, idx_mon_p1)
+        self.assertLess(idx_nurse_p1, idx_mon_p1)
         self.assertLess(idx_mon_p1, idx_re_p1)
 
-        # Strict causal ordering for P2 (Medium, Emergency bed, D2)
+        # Strict causal ordering for P2 (Medium, Emergency bed, D2, N2)
         p2_bed = search_out.allocations["P2"].bed_id
         idx_doc_p2 = action_strs.index("AssignDoctor(P2, D2)")
+        idx_nurse_p2 = action_strs.index("AssignNurse(P2, N2)")
         idx_bed_p2 = action_strs.index(f"ReserveEmergencyBed(P2, {p2_bed})")
         idx_xfer_p2 = action_strs.index(f"TransferPatient(P2, {p2_bed})")
-        idx_mon_p2 = action_strs.index(f"StartMonitoring(P2, {p2_bed})")
+        idx_mon_p2 = action_strs.index(f"StartMonitoring(P2, {p2_bed}, N2)")
 
         self.assertLess(idx_doc_p2, idx_xfer_p2)
         self.assertLess(idx_bed_p2, idx_xfer_p2)
         self.assertLess(idx_xfer_p2, idx_mon_p2)
+        self.assertLess(idx_nurse_p2, idx_mon_p2)
 
     def test_shock_a_invalidates_old_plan_and_replans_validly(self) -> None:
         with DYNAMIC_SCENARIO.open("r", encoding="utf-8") as f:
@@ -159,6 +164,17 @@ class TestBlock5Planning(unittest.TestCase):
 
         # 4. Reserving ICU bed for non-critical patient P2
         ok, trace = validate_plan(facts, [make_reserve_icu_bed("P2", "ICU1")])
+        self.assertFalse(ok)
+        self.assertIn("[INVALID]", trace[-1])
+
+        # 5. Double-assigning busy nurse N1
+        ok, trace = validate_plan(
+            facts,
+            [
+                make_assign_nurse("P1", "N1"),
+                make_assign_nurse("P2", "N1"),
+            ],
+        )
         self.assertFalse(ok)
         self.assertIn("[INVALID]", trace[-1])
 

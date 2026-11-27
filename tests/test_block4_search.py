@@ -31,10 +31,12 @@ def _run_pipeline_to_requirements(mgr: EnvironmentManager):
 def _assert_no_double_booking(tc: unittest.TestCase, allocations) -> None:
     used_beds = set()
     used_docs = set()
+    used_nurses = set()
     for alloc in allocations.values():
         if alloc.deferred:
             tc.assertIsNone(alloc.bed_id)
             tc.assertIsNone(alloc.doctor_id)
+            tc.assertIsNone(alloc.nurse_id)
             continue
         tc.assertIsNotNone(alloc.bed_id)
         tc.assertIsNotNone(alloc.doctor_id)
@@ -42,6 +44,9 @@ def _assert_no_double_booking(tc: unittest.TestCase, allocations) -> None:
         tc.assertNotIn(alloc.doctor_id, used_docs, f"Double-booked doctor {alloc.doctor_id}")
         used_beds.add(alloc.bed_id)
         used_docs.add(alloc.doctor_id)
+        if alloc.nurse_id is not None:
+            tc.assertNotIn(alloc.nurse_id, used_nurses, f"Double-booked nurse {alloc.nurse_id}")
+            used_nurses.add(alloc.nurse_id)
 
 
 class TestBlock4Search(unittest.TestCase):
@@ -67,10 +72,12 @@ class TestBlock4Search(unittest.TestCase):
         self.assertFalse(p1.deferred)
         self.assertEqual(p1.bed_id, "ICU1")
         self.assertEqual(p1.doctor_id, "D1")
+        self.assertEqual(p1.nurse_id, "N1")
 
         self.assertFalse(p2.deferred)
         self.assertEqual(mgr.state.beds[p2.bed_id].bed_type, BED_EMERGENCY)
         self.assertEqual(p2.doctor_id, "D2")
+        self.assertEqual(p2.nurse_id, "N2")
 
         self.assertTrue(p3.deferred)
 

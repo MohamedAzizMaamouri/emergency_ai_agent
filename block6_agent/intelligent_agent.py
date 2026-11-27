@@ -225,19 +225,17 @@ class IntelligentAgent:
             set(prev_result.search_astar.allocations.keys())
             | set(new_result.search_astar.allocations.keys())
         )
+        def _fmt_alloc(a: Optional[Any]) -> str:
+            if a is None:
+                return "None"
+            if a.deferred:
+                return "DEFERRED"
+            nurse_part = f", {a.nurse_id}" if a.nurse_id else ""
+            return f"({a.bed_id}, {a.doctor_id}{nurse_part})"
+
         for pid in all_pids:
-            old_a = prev_result.search_astar.allocations.get(pid)
-            new_a = new_result.search_astar.allocations.get(pid)
-            old_str = (
-                "None"
-                if old_a is None
-                else ("DEFERRED" if old_a.deferred else f"({old_a.bed_id}, {old_a.doctor_id})")
-            )
-            new_str = (
-                "None"
-                if new_a is None
-                else ("DEFERRED" if new_a.deferred else f"({new_a.bed_id}, {new_a.doctor_id})")
-            )
+            old_str = _fmt_alloc(prev_result.search_astar.allocations.get(pid))
+            new_str = _fmt_alloc(new_result.search_astar.allocations.get(pid))
             if old_str != new_str:
                 allocation_changes.append(f"{pid}: {old_str} -> {new_str}")
 

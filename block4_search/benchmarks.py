@@ -38,6 +38,7 @@ from shared.schemas import (
     BedData,
     DoctorData,
     EnvironmentState,
+    NurseData,
     PatientRequirement,
 )
 
@@ -55,6 +56,10 @@ def _build_benchmark_case(
                 "D1": DoctorData("D1", SPEC_CARDIOLOGY, True),
                 "D2": DoctorData("D2", SPEC_GENERAL, True),
             },
+            nurses={
+                "N1": NurseData("N1", True),
+                "N2": NurseData("N2", True),
+            },
             beds={
                 "ICU1": BedData("ICU1", BED_ICU, True),
                 "EB1": BedData("EB1", BED_EMERGENCY, True),
@@ -63,9 +68,9 @@ def _build_benchmark_case(
             },
         )
         reqs = {
-            "P1": PatientRequirement("P1", RISK_CRITICAL, BED_ICU, SPEC_CARDIOLOGY, True),
-            "P2": PatientRequirement("P2", RISK_MEDIUM, BED_EMERGENCY, None, False),
-            "P3": PatientRequirement("P3", RISK_LOW, BED_EXAM, None, False),
+            "P1": PatientRequirement("P1", RISK_CRITICAL, BED_ICU, SPEC_CARDIOLOGY, True, True),
+            "P2": PatientRequirement("P2", RISK_MEDIUM, BED_EMERGENCY, None, False, True),
+            "P3": PatientRequirement("P3", RISK_LOW, BED_EXAM, None, False, False),
         }
         return "Small (3 Patients)", env, reqs
 
@@ -77,6 +82,11 @@ def _build_benchmark_case(
                 "D3": DoctorData("D3", SPEC_GENERAL, True),
                 "D4": DoctorData("D4", SPEC_GENERAL, True),
             },
+            nurses={
+                "N1": NurseData("N1", True),
+                "N2": NurseData("N2", True),
+                "N3": NurseData("N3", True),
+            },
             beds={
                 "ICU1": BedData("ICU1", BED_ICU, True),
                 "EB1": BedData("EB1", BED_EMERGENCY, True),
@@ -86,11 +96,11 @@ def _build_benchmark_case(
             },
         )
         reqs = {
-            "P1": PatientRequirement("P1", RISK_CRITICAL, BED_ICU, SPEC_CARDIOLOGY, True),
-            "P2": PatientRequirement("P2", RISK_CRITICAL, BED_ICU, SPEC_CARDIOLOGY, True),
-            "P3": PatientRequirement("P3", RISK_HIGH, BED_EMERGENCY, SPEC_EMERGENCY, True),
-            "P4": PatientRequirement("P4", RISK_MEDIUM, BED_EMERGENCY, None, False),
-            "P5": PatientRequirement("P5", RISK_LOW, BED_EXAM, None, False),
+            "P1": PatientRequirement("P1", RISK_CRITICAL, BED_ICU, SPEC_CARDIOLOGY, True, True),
+            "P2": PatientRequirement("P2", RISK_CRITICAL, BED_ICU, SPEC_CARDIOLOGY, True, True),
+            "P3": PatientRequirement("P3", RISK_HIGH, BED_EMERGENCY, SPEC_EMERGENCY, True, True),
+            "P4": PatientRequirement("P4", RISK_MEDIUM, BED_EMERGENCY, None, False, True),
+            "P5": PatientRequirement("P5", RISK_LOW, BED_EXAM, None, False, False),
         }
         return "Medium (5 Patients)", env, reqs
 
@@ -103,6 +113,12 @@ def _build_benchmark_case(
             "D4": DoctorData("D4", SPEC_GENERAL, True),
             "D5": DoctorData("D5", SPEC_GENERAL, True),
         },
+        nurses={
+            "N1": NurseData("N1", True),
+            "N2": NurseData("N2", True),
+            "N3": NurseData("N3", True),
+            "N4": NurseData("N4", True),
+        },
         beds={
             "ICU1": BedData("ICU1", BED_ICU, True),
             "ICU2": BedData("ICU2", BED_ICU, True),
@@ -114,13 +130,13 @@ def _build_benchmark_case(
         },
     )
     reqs = {
-        "P1": PatientRequirement("P1", RISK_CRITICAL, BED_ICU, SPEC_CARDIOLOGY, True),
-        "P2": PatientRequirement("P2", RISK_CRITICAL, BED_ICU, SPEC_CARDIOLOGY, True),
-        "P3": PatientRequirement("P3", RISK_HIGH, BED_EMERGENCY, SPEC_EMERGENCY, True),
-        "P4": PatientRequirement("P4", RISK_HIGH, BED_EMERGENCY, None, True),
-        "P5": PatientRequirement("P5", RISK_MEDIUM, BED_EMERGENCY, None, False),
-        "P6": PatientRequirement("P6", RISK_LOW, BED_EXAM, None, False),
-        "P7": PatientRequirement("P7", RISK_LOW, BED_EXAM, None, False),
+        "P1": PatientRequirement("P1", RISK_CRITICAL, BED_ICU, SPEC_CARDIOLOGY, True, True),
+        "P2": PatientRequirement("P2", RISK_CRITICAL, BED_ICU, SPEC_CARDIOLOGY, True, True),
+        "P3": PatientRequirement("P3", RISK_HIGH, BED_EMERGENCY, SPEC_EMERGENCY, True, True),
+        "P4": PatientRequirement("P4", RISK_HIGH, BED_EMERGENCY, None, True, True),
+        "P5": PatientRequirement("P5", RISK_MEDIUM, BED_EMERGENCY, None, False, True),
+        "P6": PatientRequirement("P6", RISK_LOW, BED_EXAM, None, False, False),
+        "P7": PatientRequirement("P7", RISK_LOW, BED_EXAM, None, False, False),
     }
     return "Large (7 Patients)", env, reqs
 

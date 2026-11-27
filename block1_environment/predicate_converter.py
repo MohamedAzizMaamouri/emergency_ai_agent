@@ -19,6 +19,7 @@ from shared.constants import (
     PRED_LOW_BP,
     PRED_LOW_SPO2,
     PRED_NURSE,
+    PRED_NURSE_ASSIGNED,
     PRED_PATIENT,
     PRED_PATIENT_UNDER_TREATMENT,
     PRED_PATIENT_WAITING,
@@ -106,6 +107,8 @@ def environment_to_predicates(state: EnvironmentState) -> Set[Predicate]:
             continue
         if alloc.doctor_id:
             facts.add(Predicate(PRED_DOC_ASSIGNED, (alloc.patient_id, alloc.doctor_id)))
+        if alloc.nurse_id:
+            facts.add(Predicate(PRED_NURSE_ASSIGNED, (alloc.patient_id, alloc.nurse_id)))
         if alloc.bed_id:
             facts.add(Predicate(PRED_BED_RESERVED, (alloc.patient_id, alloc.bed_id)))
 

@@ -86,6 +86,7 @@ class ResourceAllocation:
     doctor_id: Optional[str] = None
     bed_id: Optional[str] = None
     deferred: bool = False
+    nurse_id: Optional[str] = None
 
 
 @dataclass
@@ -107,6 +108,7 @@ class PatientRequirement:
     required_bed_type: str                         # "ICU", "Emergency", "ExamRoom"
     required_specialty: Optional[str] = None       # e.g., "Cardiology" or None (any doctor)
     requires_urgent_eval: bool = False
+    requires_nurse: bool = False
 
 
 @dataclass
