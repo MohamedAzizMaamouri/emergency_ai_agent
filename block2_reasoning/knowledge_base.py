@@ -20,6 +20,7 @@ from shared.constants import (
     PRED_REQ_EMERG_BED,
     PRED_REQ_EXAM_ROOM,
     PRED_REQ_ICU,
+    PRED_REQ_NURSE,
     PRED_REQ_SPECIALIST,
     PRED_REQ_URGENT_EVAL,
     RISK_CRITICAL,
@@ -183,6 +184,24 @@ def default_emergency_rules() -> List[Rule]:
             premises=[Predicate(PRED_LOW_RISK, ("x",))],
             conclusion=Predicate(PRED_REQ_EXAM_ROOM, ("x",)),
             description="Low-risk patients require an examination room.",
+        ),
+        Rule(
+            name="R15",
+            premises=[Predicate(PRED_CRITICAL_RISK, ("x",))],
+            conclusion=Predicate(PRED_REQ_NURSE, ("x",)),
+            description="Critical-risk patients require a dedicated nurse for stabilization and monitoring.",
+        ),
+        Rule(
+            name="R16",
+            premises=[Predicate(PRED_HIGH_RISK, ("x",))],
+            conclusion=Predicate(PRED_REQ_NURSE, ("x",)),
+            description="High-risk patients require a dedicated nurse for active monitoring.",
+        ),
+        Rule(
+            name="R17",
+            premises=[Predicate(PRED_MEDIUM_RISK, ("x",))],
+            conclusion=Predicate(PRED_REQ_NURSE, ("x",)),
+            description="Medium-risk patients require nursing support during emergency care.",
         ),
     ]
 

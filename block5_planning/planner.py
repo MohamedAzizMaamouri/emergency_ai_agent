@@ -22,6 +22,7 @@ from shared.constants import (
     PRED_DOC_ASSIGNED,
     PRED_EVAL_DONE,
     PRED_MONITORING,
+    PRED_NURSE_ASSIGNED,
     PRED_REEVAL_DONE,
     PRED_TRANSFERRED,
     RISK_TO_INT,
@@ -87,6 +88,7 @@ class ActionPlanner:
             assert alloc.doctor_id is not None and alloc.bed_id is not None
             doc_id = alloc.doctor_id
             bed_id = alloc.bed_id
+            nurse_id = alloc.nurse_id
             bed_type = _infer_bed_type(bed_id, initial_facts)
             urgent = bool(reqs[pid].requires_urgent_eval) if pid in reqs else False
 
@@ -98,6 +100,8 @@ class ActionPlanner:
                     Predicate(PRED_MONITORING, (pid,)),
                 }
             )
+            if nurse_id is not None:
+                goal_predicates.add(Predicate(PRED_NURSE_ASSIGNED, (pid, nurse_id)))
             if urgent:
                 goal_predicates.add(Predicate(PRED_EVAL_DONE, (pid,)))
                 goal_predicates.add(Predicate(PRED_REEVAL_DONE, (pid,)))
@@ -108,6 +112,7 @@ class ActionPlanner:
                 bed_id=bed_id,
                 bed_type=bed_type,
                 requires_urgent_eval=urgent,
+                nurse_id=nurse_id,
             ):
                 prioritized_actions.append((rank, action))
 

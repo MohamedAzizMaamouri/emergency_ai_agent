@@ -24,6 +24,7 @@ from shared.constants import (
     PRED_REQ_EMERG_BED,
     PRED_REQ_EXAM_ROOM,
     PRED_REQ_ICU,
+    PRED_REQ_NURSE,
     PRED_REQ_SPECIALIST,
     PRED_REQ_URGENT_EVAL,
     RISK_CRITICAL,
@@ -107,9 +108,12 @@ class ReasoningEngine:
             )
             required_specialty = specialties[0] if specialties else None
 
-            # 4. Check urgent evaluation flag
+            # 4. Check urgent evaluation and nurse support flags
             requires_urgent_eval = (
                 Predicate(PRED_REQ_URGENT_EVAL, (pid,)) in all_facts
+            )
+            requires_nurse = (
+                Predicate(PRED_REQ_NURSE, (pid,)) in all_facts
             )
 
             requirements[pid] = PatientRequirement(
@@ -118,6 +122,7 @@ class ReasoningEngine:
                 required_bed_type=required_bed_type,
                 required_specialty=required_specialty,
                 requires_urgent_eval=requires_urgent_eval,
+                requires_nurse=requires_nurse,
             )
 
         return requirements

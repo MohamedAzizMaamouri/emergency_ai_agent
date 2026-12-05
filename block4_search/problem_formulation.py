@@ -50,6 +50,9 @@ BED_PENALTY_TABLE: Dict[Tuple[str, str], float] = {
 # Specialty mismatch penalty when a patient requires a specialist (e.g. Cardiology)
 SPECIALTY_MISMATCH_PENALTY = 15.0
 
+# Nurse shortage penalty when a patient requires nursing care but no nurse is available
+NURSE_MISSING_PENALTY = 20.0
+
 # Deferral penalties when physical resources are exhausted (strictly ordered by severity)
 DEFER_PENALTY_BY_RISK: Dict[str, float] = {
     RISK_CRITICAL: 150.0,
@@ -66,12 +69,14 @@ class AllocationAction:
     patient_id: str
     bed_id: Optional[str] = None
     doctor_id: Optional[str] = None
+    nurse_id: Optional[str] = None
     deferred: bool = False
 
     def __str__(self) -> str:
         if self.deferred:
             return f"DeferPatient({self.patient_id})"
-        return f"Assign({self.patient_id}, bed={self.bed_id}, doctor={self.doctor_id})"
+        nurse_part = f", nurse={self.nurse_id}" if self.nurse_id else ""
+        return f"Assign({self.patient_id}, bed={self.bed_id}, doctor={self.doctor_id}{nurse_part})"
 
 
 @dataclass(frozen=True)
@@ -79,16 +84,18 @@ class AllocationState:
     """
     Immutable, hashable state for Block 4 state-space search.
 
-    - `assignments`: tuple of (patient_id, bed_id, doctor_id, deferred)
+    - `assignments`: tuple of (patient_id, bed_id, doctor_id, nurse_id, deferred)
     - `unassigned_patients`: remaining patient IDs ordered by descending clinical priority
     - `available_beds`: sorted tuple of (bed_id, bed_type) currently free
     - `available_doctors`: sorted tuple of (doctor_id, specialty) currently free
+    - `available_nurses`: sorted tuple of nurse_id currently free
     """
 
-    assignments: Tuple[Tuple[str, Optional[str], Optional[str], bool], ...]
+    assignments: Tuple[Tuple[str, Optional[str], Optional[str], Optional[str], bool], ...]
     unassigned_patients: Tuple[str, ...]
     available_beds: Tuple[Tuple[str, str], ...]
     available_doctors: Tuple[Tuple[str, str], ...]
+    available_nurses: Tuple[str, ...] = ()
 
     def to_allocations_dict(self) -> Dict[str, ResourceAllocation]:
         return {
@@ -97,8 +104,9 @@ class AllocationState:
                 doctor_id=doc_id,
                 bed_id=bed_id,
                 deferred=deferred,
+                nurse_id=nurse_id,
             )
-            for pid, bed_id, doc_id, deferred in self.assignments
+            for pid, bed_id, doc_id, nurse_id, deferred in self.assignments
         }
 
 
@@ -157,11 +165,15 @@ class ResourceAllocationProblem:
                 if d.available
             )
         )
+        avail_nurses = tuple(
+            sorted(n.nurse_id for n in env.nurses.values() if n.available)
+        )
         self.initial_state = AllocationState(
             assignments=(),
             unassigned_patients=ordered_patients,
             available_beds=avail_beds,
             available_doctors=avail_doctors,
+            available_nurses=avail_nurses,
         )
 
     def is_goal(self, state: AllocationState) -> bool:
@@ -179,6 +191,7 @@ class ResourceAllocationProblem:
             return []
 
         pid = state.unassigned_patients[0]
+        req = self.requirements[pid]
         actions: List[AllocationAction] = []
 
         # Canonical representative per available bed_type and doctor specialty
@@ -192,6 +205,13 @@ class ResourceAllocationProblem:
             if spec not in rep_docs:
                 rep_docs[spec] = doc_id
 
+        # Canonical nurse choice: assign first free nurse when required & available
+        chosen_nurse: Optional[str] = (
+            state.available_nurses[0]
+            if (req.requires_nurse and state.available_nurses)
+            else None
+        )
+
         for bed_id in rep_beds.values():
             for doc_id in rep_docs.values():
                 actions.append(
@@ -199,6 +219,7 @@ class ResourceAllocationProblem:
                         patient_id=pid,
                         bed_id=bed_id,
                         doctor_id=doc_id,
+                        nurse_id=chosen_nurse,
                         deferred=False,
                     )
                 )
@@ -215,10 +236,16 @@ class ResourceAllocationProblem:
 
         bed_type = dict(state.available_beds)[action.bed_id]  # type: ignore[index]
         doc_spec = dict(state.available_doctors)[action.doctor_id]  # type: ignore[index]
+        nurse_pen = (
+            NURSE_MISSING_PENALTY
+            if (req.requires_nurse and action.nurse_id is None)
+            else 0.0
+        )
         return (
             BASE_ASSIGNMENT_COST
             + bed_mismatch_penalty(req, bed_type)
             + specialty_mismatch_penalty(req, doc_spec)
+            + nurse_pen
         )
 
     def transition(
@@ -227,7 +254,13 @@ class ResourceAllocationProblem:
         """Apply `action` to `state`, removing allocated resources to prevent double-booking."""
         remaining_patients = state.unassigned_patients[1:]
         new_assignments = state.assignments + (
-            (action.patient_id, action.bed_id, action.doctor_id, action.deferred),
+            (
+                action.patient_id,
+                action.bed_id,
+                action.doctor_id,
+                action.nurse_id,
+                action.deferred,
+            ),
         )
 
         if action.deferred:
@@ -236,15 +269,22 @@ class ResourceAllocationProblem:
                 unassigned_patients=remaining_patients,
                 available_beds=state.available_beds,
                 available_doctors=state.available_doctors,
+                available_nurses=state.available_nurses,
             )
 
         new_beds = tuple(b for b in state.available_beds if b[0] != action.bed_id)
         new_docs = tuple(d for d in state.available_doctors if d[0] != action.doctor_id)
+        new_nurses = (
+            tuple(n for n in state.available_nurses if n != action.nurse_id)
+            if action.nurse_id is not None
+            else state.available_nurses
+        )
         return AllocationState(
             assignments=new_assignments,
             unassigned_patients=remaining_patients,
             available_beds=new_beds,
             available_doctors=new_docs,
+            available_nurses=new_nurses,
         )
 
     def heuristic(self, state: AllocationState) -> float:
@@ -278,7 +318,12 @@ class ResourceAllocationProblem:
             if can_assign:
                 min_b = min(bed_mismatch_penalty(req, bt) for bt in bed_types)
                 min_d = min(specialty_mismatch_penalty(req, sp) for sp in doc_specs)
-                a_cost = BASE_ASSIGNMENT_COST + min_b + min_d
+                min_n = (
+                    NURSE_MISSING_PENALTY
+                    if (req.requires_nurse and not state.available_nurses)
+                    else 0.0
+                )
+                a_cost = BASE_ASSIGNMENT_COST + min_b + min_d + min_n
             else:
                 a_cost = float("inf")
 

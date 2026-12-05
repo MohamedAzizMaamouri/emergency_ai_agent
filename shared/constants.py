@@ -108,9 +108,11 @@ PRED_REQ_ICU = "RequiresICU"                            # RequiresICU(p_id)
 PRED_REQ_EMERG_BED = "RequiresEmergencyBed"             # RequiresEmergencyBed(p_id)
 PRED_REQ_EXAM_ROOM = "RequiresExamRoom"                 # RequiresExamRoom(p_id)
 PRED_REQ_SPECIALIST = "RequiresSpecialist"              # RequiresSpecialist(p_id, spec)
+PRED_REQ_NURSE = "RequiresNurse"                        # RequiresNurse(p_id)
 
 # Block 5 Planning State Predicates
 PRED_DOC_ASSIGNED = "DoctorAssigned"                    # DoctorAssigned(p_id, d_id)
+PRED_NURSE_ASSIGNED = "NurseAssigned"                   # NurseAssigned(p_id, n_id)
 PRED_BED_RESERVED = "BedReserved"                       # BedReserved(p_id, b_id)
 PRED_EVAL_DONE = "UrgentEvaluationDone"                 # UrgentEvaluationDone(p_id)
 PRED_TRANSFERRED = "PatientTransferred"                 # PatientTransferred(p_id, b_id)
